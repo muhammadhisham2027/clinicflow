@@ -1,11 +1,10 @@
 import { Worker, type Job } from "bullmq"
 import { sendMessage } from "../lib/sender"
 import { db } from "../lib/db"
+import { connection } from "../lib/queue"
 import type { MessageJobData } from "../lib/queue"
 
-const connection = { url: process.env.REDIS_URL! }
-
-console.log("🚀 ClinicFlow worker started — watching queue...")
+console.log("🚀 ClinicFlow worker started")
 
 const worker = new Worker<MessageJobData>(
   "send-messages",
