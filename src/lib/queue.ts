@@ -21,3 +21,4 @@ export interface MessageJobData {
   body:      string
   channel:   string
 }
+ 
