@@ -1,7 +1,9 @@
 import { Worker, type Job } from "bullmq"
-import { redis, type MessageJobData } from "../lib/queue"
 import { sendMessage } from "../lib/sender"
 import { db } from "../lib/db"
+import type { MessageJobData } from "../lib/queue"
+
+const connection = { url: process.env.REDIS_URL! }
 
 console.log("🚀 ClinicFlow worker started — watching queue...")
 
@@ -10,7 +12,6 @@ const worker = new Worker<MessageJobData>(
   async (job: Job<MessageJobData>) => {
     const { messageId, phone, body, channel } = job.data
     const result = await sendMessage({ to: phone, body, channel })
-
     if (result.success) {
       await db.scheduledMessage.update({
         where: { id: messageId },
@@ -25,7 +26,7 @@ const worker = new Worker<MessageJobData>(
       throw new Error(result.error)
     }
   },
-  { connection: redis, concurrency: 5 }
+  { connection, concurrency: 5 }
 )
 
 worker.on("failed", (job, err) => console.error(`Job ${job?.id} failed:`, err.message))

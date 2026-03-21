@@ -1,17 +1,16 @@
 import { Queue } from "bullmq"
-import IORedis from "ioredis"
 
-export const redis = new IORedis(process.env.REDIS_URL!, {
-  maxRetriesPerRequest: null,
-})
+const connection = {
+  url: process.env.REDIS_URL!,
+}
 
 export const messageQueue = new Queue("send-messages", {
-  connection: redis,
+  connection,
   defaultJobOptions: {
     attempts: 3,
     backoff: { type: "exponential", delay: 5000 },
     removeOnComplete: 100,
-    removeOnFail:     200,
+    removeOnFail: 200,
   },
 })
 
