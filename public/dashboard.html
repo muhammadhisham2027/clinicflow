@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClinicFlow — Patient Care Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #F5F4F0;
+    --surface:   #FFFFFF;
+    --surface2:  #F0EEE9;
+    --border:    #E2DED7;
+    --border2:   #D0CBC2;
+    --text:      #1A1714;
+    --text2:     #6B6560;
+    --text3:     #A8A29B;
+    --accent:    #1D5BFF;
+    --accent-bg: #EEF2FF;
+    --green:     #16A34A;
+    --green-bg:  #F0FDF4;
+    --amber:     #D97706;
+    --amber-bg:  #FFFBEB;
+    --red:       #DC2626;
+    --red-bg:    #FEF2F2;
+    --teal:      #0D9488;
+    --teal-bg:   #F0FDFA;
+    --radius:    10px;
+    --radius-lg: 16px;
+    --shadow:    0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* ── LAYOUT ──────────────────────────────────── */
+  .shell { display: flex; min-height: 100vh; }
+
+  /* ── SIDEBAR ─────────────────────────────────── */
+  .sidebar {
+    width: 220px;
+    flex-shrink: 0;
+    background: var(--text);
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+  }
+  .sidebar-logo {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .logo-mark {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .logo-icon svg { width: 18px; height: 18px; }
+  .logo-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    letter-spacing: -0.3px;
+  }
+  .logo-sub { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 1px; }
+
+  .sidebar-clinic {
+    padding: 14px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .clinic-badge {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    padding: 8px 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .clinic-avatar {
+    width: 28px; height: 28px;
+    background: var(--teal);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600; color: #fff;
+    flex-shrink: 0;
+  }
+  .clinic-name { font-size: 12px; color: rgba(255,255,255,0.9); font-weight: 500; }
+  .clinic-type { font-size: 11px; color: rgba(255,255,255,0.4); }
+
+  .sidebar-nav { padding: 12px 12px; flex: 1; }
+  .nav-section-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0 8px;
+    margin-bottom: 4px;
+    margin-top: 12px;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    color: rgba(255,255,255,0.55);
+    font-size: 13px;
+    font-weight: 400;
+    transition: all 0.15s;
+    margin-bottom: 1px;
+    text-decoration: none;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.9); }
+  .nav-item.active { background: var(--accent); color: #fff; font-weight: 500; }
+  .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.8; }
+  .nav-item.active svg { opacity: 1; }
+  .nav-badge {
+    margin-left: auto;
+    background: rgba(255,255,255,0.15);
+    border-radius: 10px;
+    font-size: 10px;
+    padding: 1px 6px;
+    font-weight: 600;
+  }
+  .nav-item.active .nav-badge { background: rgba(255,255,255,0.25); }
+
+  .sidebar-footer {
+    padding: 12px 20px 16px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+  .user-row {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .user-avatar {
+    width: 30px; height: 30px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 500; color: rgba(255,255,255,0.8);
+  }
+  .user-name { font-size: 12px; color: rgba(255,255,255,0.75); font-weight: 500; }
+  .user-role { font-size: 11px; color: rgba(255,255,255,0.35); }
+
+  /* ── MAIN CONTENT ────────────────────────────── */
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .topbar-title { font-size: 16px; font-weight: 600; letter-spacing: -0.3px; }
+  .topbar-sub { font-size: 13px; color: var(--text2); }
+  .topbar-actions { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+  }
+  .btn svg { width: 15px; height: 15px; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #1850E8; }
+  .btn-ghost { background: transparent; color: var(--text2); border: 1px solid var(--border); }
+  .btn-ghost:hover { background: var(--surface2); color: var(--text); }
+
+  .content { padding: 24px 28px; flex: 1; }
+
+  /* ── STATS ROW ───────────────────────────────── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+  }
+  .stat-label { font-size: 12px; color: var(--text2); font-weight: 500; margin-bottom: 6px; }
+  .stat-value { font-size: 26px; font-weight: 600; letter-spacing: -0.5px; color: var(--text); line-height: 1; }
+  .stat-change {
+    font-size: 11px;
+    margin-top: 6px;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .stat-change.up { color: var(--green); }
+  .stat-change.neutral { color: var(--text3); }
+  .stat-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: currentColor; flex-shrink: 0;
+  }
+
+  /* ── TWO-PANEL LAYOUT ────────────────────────── */
+  .panels { display: grid; grid-template-columns: 1fr 380px; gap: 20px; align-items: start; }
+
+  /* ── FORM CARD ───────────────────────────────── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .card-icon {
+    width: 34px; height: 34px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .card-icon svg { width: 18px; height: 18px; }
+  .card-icon.blue { background: var(--accent-bg); color: var(--accent); }
+  .card-icon.teal { background: var(--teal-bg); color: var(--teal); }
+  .card-title { font-size: 14px; font-weight: 600; }
+  .card-sub { font-size: 12px; color: var(--text2); margin-top: 1px; }
+
+  .card-body { padding: 20px; }
+
+  /* ── FORM ELEMENTS ───────────────────────────── */
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .form-row.single { grid-template-columns: 1fr; }
+  .form-row.triple { grid-template-columns: 1fr 1fr 1fr; }
+
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text2);
+    letter-spacing: 0.01em;
+  }
+  .field label .req { color: var(--red); margin-left: 2px; }
+
+  .field input, .field select, .field textarea {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-family: inherit;
+    font-size: 13.5px;
+    color: var(--text);
+    transition: all 0.15s;
+    outline: none;
+    width: 100%;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--accent);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(29,91,255,0.08);
+  }
+  .field input::placeholder, .field textarea::placeholder { color: var(--text3); }
+  .field textarea { resize: none; line-height: 1.5; }
+  .field select { cursor: pointer; }
+
+  /* ── SECTION DIVIDER ─────────────────────────── */
+  .form-section {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 18px 0 14px;
+  }
+  .form-section-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text3);
+    white-space: nowrap;
+  }
+  .form-section-line { flex: 1; height: 1px; background: var(--border); }
+
+  /* ── MEDICATION BLOCK ────────────────────────── */
+  .med-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+  .med-item {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: slideIn 0.2s ease;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .med-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--teal);
+    flex-shrink: 0;
+  }
+  .med-name { font-size: 13px; font-weight: 500; flex: 1; }
+  .med-detail { font-size: 12px; color: var(--text2); }
+  .med-timing {
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    background: var(--teal-bg);
+    color: var(--teal);
+    padding: 2px 8px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+  .med-remove {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text3);
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .med-remove:hover { background: var(--red-bg); color: var(--red); }
+
+  .add-med-row {
+    display: grid;
+    grid-template-columns: 1fr 120px 90px;
+    gap: 8px;
+  }
+  .add-med-row input { margin: 0; }
+  .btn-add-med {
+    background: var(--surface2);
+    border: 1px dashed var(--border2);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-family: inherit;
+    font-size: 12px;
+    color: var(--text2);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.15s;
+    width: 100%;
+    margin-top: 4px;
+  }
+  .btn-add-med:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+
+  /* ── MESSAGE PREVIEW ─────────────────────────── */
+  .msg-preview {
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-top: 14px;
+  }
+  .msg-preview-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text3);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .msg-preview-label span {
+    background: var(--green-bg);
+    color: var(--green);
+    padding: 1px 7px;
+    border-radius: 20px;
+    font-size: 10px;
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 500;
+  }
+  .msg-bubble {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px 12px 12px 3px;
+    padding: 10px 13px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text);
+    font-style: italic;
+    position: relative;
+  }
+  .msg-bubble::before {
+    content: '';
+    position: absolute;
+    left: -6px; bottom: 8px;
+    width: 12px; height: 12px;
+    background: #fff;
+    border-left: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    transform: rotate(45deg);
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
+  }
+
+  /* ── FORM FOOTER ─────────────────────────────── */
+  .form-footer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--surface2);
+  }
+  .form-footer-note {
+    font-size: 12px;
+    color: var(--text3);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .form-footer .btn-primary { margin-left: auto; }
+
+  /* ── CHANNEL TOGGLE ──────────────────────────── */
+  .channel-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .channel-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text2);
+    background: var(--bg);
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .channel-pill input { display: none; }
+  .channel-pill:has(input:checked) {
+    border-color: var(--accent);
+    background: var(--accent-bg);
+    color: var(--accent);
+  }
+  .channel-pill .pill-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: currentColor;
+  }
+
+  /* ── RIGHT PANEL: QUEUE ──────────────────────── */
+  .queue-list { display: flex; flex-direction: column; gap: 0; }
+  .queue-item {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: background 0.12s;
+  }
+  .queue-item:last-child { border-bottom: none; }
+  .queue-item:hover { background: var(--bg); }
+  .queue-avatar {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600;
+    flex-shrink: 0;
+  }
+  .queue-info { flex: 1; min-width: 0; }
+  .queue-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .queue-detail { font-size: 11px; color: var(--text2); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .queue-meta { text-align: right; flex-shrink: 0; }
+  .queue-time { font-size: 11px; color: var(--text3); }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 600;
+    margin-top: 3px;
+  }
+  .status-pill .dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+  .status-pill.sent    { background: var(--green-bg);  color: var(--green); }
+  .status-pill.pending { background: var(--amber-bg);  color: var(--amber); }
+  .status-pill.queued  { background: var(--accent-bg); color: var(--accent); }
+
+  /* ── SUCCESS TOAST ───────────────────────────── */
+  .toast {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    background: var(--text);
+    color: #fff;
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+    opacity: 0;
+    transform: translateY(12px);
+    transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    pointer-events: none;
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast-icon {
+    width: 22px; height: 22px;
+    background: var(--green);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* ── TABS ────────────────────────────────────── */
+  .tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    background: var(--surface);
+  }
+  .tab {
+    padding: 11px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text2);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all 0.15s;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab-count {
+    background: var(--surface2);
+    color: var(--text3);
+    border-radius: 10px;
+    font-size: 10px;
+    padding: 1px 6px;
+    font-weight: 600;
+  }
+  .tab.active .tab-count { background: var(--accent-bg); color: var(--accent); }
+
+  /* ── TOOLTIP ─────────────────────────────────── */
+  .ai-hint {
+    background: var(--accent-bg);
+    border: 1px solid rgba(29,91,255,0.15);
+    border-radius: 8px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .ai-hint svg { width: 15px; height: 15px; color: var(--accent); flex-shrink: 0; margin-top: 1px; }
+  .ai-hint-text { font-size: 12px; color: var(--accent); line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:#fff">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+          </svg>
+        </div>
+        <div>
+          <div class="logo-name">ClinicFlow</div>
+          <div class="logo-sub">AI Patient Care</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-clinic">
+      <div class="clinic-badge">
+        <div class="clinic-avatar">DK</div>
+        <div>
+          <div class="clinic-name">Dr. Khaled Clinic</div>
+          <div class="clinic-type">Dental · Cairo</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <div class="nav-item active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 17h7M17 14v7"/></svg>
+        Dashboard
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Patients
+        <span class="nav-badge">248</span>
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Add Patient
+      </div>
+      <div class="nav-section-label">Messages</div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Message Queue
+        <span class="nav-badge">12</span>
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Analytics
+      </div>
+      <div class="nav-section-label">Settings</div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M12 2v2M12 20v2M20 12h2M2 12h2M17.66 17.66l1.41 1.41M4.93 19.07l1.41-1.41"/></svg>
+        Settings
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-row">
+        <div class="user-avatar">MA</div>
+        <div>
+          <div class="user-name">Mona Ahmed</div>
+          <div class="user-role">Reception Staff</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title">Add New Patient</div>
+        <div class="topbar-sub">Fill in patient details — AI will handle the rest</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-ghost">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          Search patients
+        </button>
+        <button class="btn btn-primary" onclick="submitForm()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+          Save & Queue Messages
+        </button>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs">
+      <div class="tab active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
+        Patient Entry
+      </div>
+      <div class="tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Message Schedule
+        <span class="tab-count">0</span>
+      </div>
+      <div class="tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Patient History
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-label">Patients this month</div>
+          <div class="stat-value">84</div>
+          <div class="stat-change up"><span class="stat-dot"></span> +12 from last month</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Messages sent today</div>
+          <div class="stat-value">37</div>
+          <div class="stat-change up"><span class="stat-dot"></span> 94% delivered</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Queued for tomorrow</div>
+          <div class="stat-value">12</div>
+          <div class="stat-change neutral"><span class="stat-dot" style="background:var(--text3)"></span> 3 WA · 9 SMS</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Appointments this week</div>
+          <div class="stat-value">21</div>
+          <div class="stat-change up"><span class="stat-dot"></span> 5 follow-ups due</div>
+        </div>
+      </div>
+
+      <div class="panels">
+
+        <!-- ── FORM ── -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon blue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div>
+              <div class="card-title">Patient Information</div>
+              <div class="card-sub">Basic details &amp; contact info</div>
+            </div>
+          </div>
+          <div class="card-body">
+
+            <!-- Patient basics -->
+            <div class="form-row">
+              <div class="field">
+                <label>First name <span class="req">*</span></label>
+                <input type="text" id="fname" placeholder="Ahmed" oninput="updatePreview()">
+              </div>
+              <div class="field">
+                <label>Last name <span class="req">*</span></label>
+                <input type="text" id="lname" placeholder="Hassan" oninput="updatePreview()">
+              </div>
+            </div>
+
+            <div class="form-row triple">
+              <div class="field">
+                <label>Phone number <span class="req">*</span></label>
+                <input type="tel" id="phone" placeholder="01xxxxxxxxx" oninput="updatePreview()">
+              </div>
+              <div class="field">
+                <label>Age</label>
+                <input type="number" id="age" placeholder="35" min="1" max="120">
+              </div>
+              <div class="field">
+                <label>Gender</label>
+                <select id="gender">
+                  <option value="">Select</option>
+                  <option>Male</option>
+                  <option>Female</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Channel preference -->
+            <div class="field" style="margin-bottom:14px">
+              <label>Preferred channel</label>
+              <div class="channel-pills">
+                <label class="channel-pill">
+                  <input type="radio" name="channel" value="whatsapp" checked>
+                  <span class="pill-dot"></span> WhatsApp
+                </label>
+                <label class="channel-pill">
+                  <input type="radio" name="channel" value="sms">
+                  <span class="pill-dot"></span> SMS
+                </label>
+                <label class="channel-pill">
+                  <input type="radio" name="channel" value="auto">
+                  <span class="pill-dot"></span> Auto (cheapest)
+                </label>
+              </div>
+            </div>
+
+            <!-- Clinical section -->
+            <div class="form-section">
+              <div class="form-section-line"></div>
+              <div class="form-section-label">Clinical Details</div>
+              <div class="form-section-line"></div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label>Specialty <span class="req">*</span></label>
+                <select id="specialty" onchange="updatePreview()">
+                  <option value="">Select specialty</option>
+                  <option value="dental">Dental</option>
+                  <option value="cardiology">Cardiology</option>
+                  <option value="dermatology">Dermatology</option>
+                  <option value="orthopedics">Orthopedics</option>
+                  <option value="pediatrics">Pediatrics</option>
+                  <option value="ophthalmology">Ophthalmology</option>
+                  <option value="gynecology">Gynecology</option>
+                  <option value="ent">ENT</option>
+                  <option value="general">General Practice</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Visit type</label>
+                <select id="visittype">
+                  <option value="checkup">Routine checkup</option>
+                  <option value="followup">Follow-up</option>
+                  <option value="procedure">Procedure</option>
+                  <option value="emergency">Emergency</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row single">
+              <div class="field">
+                <label>Diagnosis / notes</label>
+                <textarea id="diagnosis" rows="2" placeholder="e.g. Upper left molar cavity, deep cleaning performed..." oninput="updatePreview()"></textarea>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label>Visit date</label>
+                <input type="date" id="visitdate">
+              </div>
+              <div class="field">
+                <label>Next appointment</label>
+                <input type="date" id="nextappt" oninput="updatePreview()">
+              </div>
+            </div>
+
+            <!-- Medications section -->
+            <div class="form-section">
+              <div class="form-section-line"></div>
+              <div class="form-section-label">Medications &amp; Reminders</div>
+              <div class="form-section-line"></div>
+            </div>
+
+            <div class="med-list" id="med-list"></div>
+
+            <div class="add-med-row">
+              <input type="text" id="med-name" placeholder="Medication name (e.g. Augmentin 625mg)">
+              <input type="text" id="med-freq" placeholder="Frequency (e.g. 3×/day)">
+              <input type="number" id="med-hours" placeholder="Hours" min="1" max="72">
+            </div>
+            <button class="btn-add-med" onclick="addMedication()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><path d="M12 5v14M5 12h14"/></svg>
+              Add medication
+            </button>
+
+            <!-- AI message preview -->
+            <div class="form-section" style="margin-top:18px">
+              <div class="form-section-line"></div>
+              <div class="form-section-label">Message Preview</div>
+              <div class="form-section-line"></div>
+            </div>
+
+            <div class="msg-preview">
+              <div class="msg-preview-label">
+                AI will generate
+                <span>WhatsApp · Arabic + English</span>
+              </div>
+              <div class="msg-bubble" id="msg-preview-text">
+                Fill in patient details above to see a sample message preview...
+              </div>
+            </div>
+
+            <div class="ai-hint" style="margin-top:12px">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+              <div class="ai-hint-text">
+                The AI will automatically generate: medication timing reminders, appointment follow-ups, specialty-specific health tips, and re-booking nudges — all personalized to this patient.
+              </div>
+            </div>
+
+          </div>
+
+          <div class="form-footer">
+            <div class="form-footer-note">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;color:var(--text3)"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              Patient data encrypted & stored securely
+            </div>
+            <button class="btn btn-ghost" onclick="resetForm()">Clear form</button>
+            <button class="btn btn-primary" onclick="submitForm()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              Save &amp; Queue Messages
+            </button>
+          </div>
+        </div>
+
+        <!-- ── RIGHT: RECENT QUEUE ── -->
+        <div style="display:flex; flex-direction:column; gap:16px;">
+
+          <!-- Quick Stats -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon teal">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              </div>
+              <div>
+                <div class="card-title">Today's Queue</div>
+                <div class="card-sub">Scheduled messages</div>
+              </div>
+            </div>
+            <div class="queue-list" id="queue-list">
+              <!-- populated by JS -->
+            </div>
+          </div>
+
+          <!-- Message types card -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon blue">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              </div>
+              <div>
+                <div class="card-title">AI will generate</div>
+                <div class="card-sub">For this patient</div>
+              </div>
+            </div>
+            <div class="card-body" style="padding:14px 16px;">
+              <div id="message-types-list">
+                <div style="color:var(--text3);font-size:13px;text-align:center;padding:12px 0;">
+                  Fill in patient details to see scheduled messages
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <div class="toast-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" style="width:13px;height:13px"><polyline points="20 6 9 17 4 12"/></svg>
+  </div>
+  <div>Patient saved — <strong>5 messages queued</strong></div>
+</div>
+
+<script>
+  // Set today's date as default for visit date
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('visitdate').value = today;
+  const nextWeek = new Date(Date.now() + 7*24*60*60*1000).toISOString().split('T')[0];
+  document.getElementById('nextappt').value = nextWeek;
+
+  // MEDICATIONS
+  const meds = [];
+  function addMedication() {
+    const name = document.getElementById('med-name').value.trim();
+    const freq = document.getElementById('med-freq').value.trim();
+    const hours = document.getElementById('med-hours').value.trim();
+    if (!name) { document.getElementById('med-name').focus(); return; }
+    meds.push({ name, freq: freq || '1×/day', hours: hours || '8' });
+    document.getElementById('med-name').value = '';
+    document.getElementById('med-freq').value = '';
+    document.getElementById('med-hours').value = '';
+    renderMeds();
+    updatePreview();
+    updateMessageTypes();
+  }
+  function removeMed(i) {
+    meds.splice(i, 1);
+    renderMeds();
+    updatePreview();
+    updateMessageTypes();
+  }
+  function renderMeds() {
+    const list = document.getElementById('med-list');
+    if (!meds.length) { list.innerHTML = ''; return; }
+    list.innerHTML = meds.map((m, i) => `
+      <div class="med-item">
+        <div class="med-dot"></div>
+        <div class="med-name">${m.name}</div>
+        <div class="med-detail">${m.freq}</div>
+        <div class="med-timing">every ${m.hours}h</div>
+        <button class="med-remove" onclick="removeMed(${i})">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:12px;height:12px"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    `).join('');
+  }
+
+  // PREVIEW
+  const specialtyTips = {
+    dental: 'Remember to brush gently and rinse with warm salt water tonight.',
+    cardiology: 'Avoid salty foods today and take a short 10-minute walk.',
+    dermatology: 'Keep the treated area moisturized and avoid direct sun.',
+    orthopedics: 'Do the exercises from today\'s session — 10 reps each.',
+    pediatrics: 'Make sure your child drinks plenty of fluids today.',
+    ophthalmology: 'Avoid rubbing your eyes and wear sunglasses outdoors.',
+    gynecology: 'Rest well today and stay hydrated.',
+    ent: 'Steam inhalation twice daily can help with recovery.',
+    general: 'Stay hydrated and get a good night\'s sleep.',
+  };
+  function updatePreview() {
+    const fname = document.getElementById('fname').value || 'Ahmed';
+    const specialty = document.getElementById('specialty').value;
+    const nextappt = document.getElementById('nextappt').value;
+    const medName = meds.length ? meds[0].name : null;
+    const medHours = meds.length ? meds[0].hours : null;
+
+    let msg = '';
+    if (medName) {
+      msg = `Hi ${fname}! This is a reminder from Dr. Khaled's clinic. Please take your ${medName} — it's been ${medHours} hours since your visit. Don't skip the dose! 💊`;
+    } else if (nextappt) {
+      const d = new Date(nextappt).toLocaleDateString('en-GB', { day:'numeric', month:'short' });
+      msg = `Hi ${fname}! Reminder from Dr. Khaled's clinic: your next appointment is on ${d}. Reply to confirm or call us to reschedule. See you soon!`;
+    } else if (specialty && specialtyTips[specialty]) {
+      msg = `Hi ${fname}! Quick tip from Dr. Khaled's team: ${specialtyTips[specialty]} Take care!`;
+    } else {
+      msg = 'Fill in patient details above to see a sample message preview...';
+    }
+    document.getElementById('msg-preview-text').textContent = msg;
+    document.getElementById('msg-preview-text').style.fontStyle = msg.includes('Fill in') ? 'italic' : 'normal';
+  }
+
+  // MESSAGE TYPES PANEL
+  function updateMessageTypes() {
+    const fname = document.getElementById('fname').value || 'Patient';
+    const specialty = document.getElementById('specialty').value;
+    const hasMeds = meds.length > 0;
+    const hasAppt = document.getElementById('nextappt').value;
+
+    const types = [];
+    if (hasMeds) {
+      meds.forEach(m => {
+        types.push({ icon: '💊', label: 'Medication reminder', detail: `${m.name} · in ${m.hours}h`, color: 'teal' });
+      });
+    }
+    if (hasAppt) {
+      types.push({ icon: '📅', label: 'Appointment reminder', detail: '24h & 2h before', color: 'blue' });
+    }
+    if (specialty) {
+      types.push({ icon: '💡', label: 'Health tip', detail: specialty + ' advice · tonight', color: 'amber' });
+    }
+    types.push({ icon: '⭐', label: 'Review request', detail: '3 days after visit', color: 'green' });
+
+    const el = document.getElementById('message-types-list');
+    if (!fname || fname === 'Patient') {
+      el.innerHTML = '<div style="color:var(--text3);font-size:13px;text-align:center;padding:12px 0;">Fill in patient details to see scheduled messages</div>';
+      document.querySelector('.tab-count').textContent = '0';
+      return;
+    }
+    const colorMap = {
+      teal: { bg: 'var(--teal-bg)', color: 'var(--teal)' },
+      blue: { bg: 'var(--accent-bg)', color: 'var(--accent)' },
+      amber: { bg: 'var(--amber-bg)', color: 'var(--amber)' },
+      green: { bg: 'var(--green-bg)', color: 'var(--green)' },
+    };
+    el.innerHTML = types.map(t => {
+      const c = colorMap[t.color];
+      return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);">
+        <div style="width:30px;height:30px;border-radius:8px;background:${c.bg};display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">${t.icon}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:12px;font-weight:500;color:var(--text)">${t.label}</div>
+          <div style="font-size:11px;color:var(--text2)">${t.detail}</div>
+        </div>
+        <div style="font-size:10px;font-weight:600;background:${c.bg};color:${c.color};padding:2px 7px;border-radius:10px">queued</div>
+      </div>`;
+    }).join('').replace(/border-bottom:1px solid var\(--border\);">(?=<\/div><\/div>$)/, 'border-bottom:none;">');
+    document.querySelector('.tab-count').textContent = types.length;
+  }
+  document.getElementById('fname').addEventListener('input', updateMessageTypes);
+  document.getElementById('specialty').addEventListener('change', updateMessageTypes);
+  document.getElementById('nextappt').addEventListener('input', updateMessageTypes);
+
+  // QUEUE LIST
+  const queueData = [
+    { name: 'Sara Mahmoud', detail: 'Augmentin reminder · Dental', time: '9:00 AM', status: 'sent',    color: '#E0F2FE', tc: '#0369A1', initials: 'SM' },
+    { name: 'Omar El-Sayed', detail: 'Appointment · 2h reminder', time: '10:30 AM', status: 'sent',   color: '#F0FDF4', tc: '#15803D', initials: 'OE' },
+    { name: 'Nadia Farouk',  detail: 'Health tip · Cardiology',   time: '2:00 PM',  status: 'pending', color: '#FFF7ED', tc: '#C2410C', initials: 'NF' },
+    { name: 'Karim Youssef', detail: 'Medication · Ibuprofen',    time: '3:30 PM',  status: 'pending', color: '#F5F3FF', tc: '#6D28D9', initials: 'KY' },
+    { name: 'Hana Ibrahim',  detail: 'Review request',            time: '6:00 PM',  status: 'queued',  color: '#ECFDF5', tc: '#047857', initials: 'HI' },
+  ];
+  function renderQueue() {
+    document.getElementById('queue-list').innerHTML = queueData.map(q => `
+      <div class="queue-item">
+        <div class="queue-avatar" style="background:${q.color};color:${q.tc}">${q.initials}</div>
+        <div class="queue-info">
+          <div class="queue-name">${q.name}</div>
+          <div class="queue-detail">${q.detail}</div>
+        </div>
+        <div class="queue-meta">
+          <div class="queue-time">${q.time}</div>
+          <div class="status-pill ${q.status}"><span class="dot"></span>${q.status}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+  renderQueue();
+
+  // ── CONFIG ────────────────────────────────────────────────────────────
+  const API_BASE  = 'http://localhost:3000';
+  const CLINIC_ID = 'cmmzz5pgk0000oiu3zkbkiip1';
+
+  // SUBMIT — wired to real backend
+  async function submitForm() {
+    const fname = document.getElementById('fname').value.trim();
+    if (!fname) { document.getElementById('fname').focus(); return; }
+    const phone = document.getElementById('phone').value.trim();
+    if (!phone) { document.getElementById('phone').focus(); alert('Phone number is required'); return; }
+
+    // Show loading state
+    const btns = document.querySelectorAll('.btn-primary');
+    btns.forEach(b => { b.textContent = 'Saving...'; b.disabled = true; });
+
+    const payload = {
+      clinicId:    CLINIC_ID,
+      firstName:   fname,
+      lastName:    document.getElementById('lname').value.trim() || undefined,
+      phone:       phone,
+      age:         parseInt(document.getElementById('age').value) || undefined,
+      gender:      document.getElementById('gender').value || undefined,
+      channel:     document.querySelector('[name=channel]:checked').value,
+      specialty:   document.getElementById('specialty').value || undefined,
+      visitType:   document.getElementById('visittype').value,
+      diagnosis:   document.getElementById('diagnosis').value.trim() || undefined,
+      visitDate:   document.getElementById('visitdate').value || undefined,
+      nextAppt:    document.getElementById('nextappt').value || undefined,
+      medications: meds.map(m => ({
+        name: m.name, frequency: m.freq, intervalHrs: parseInt(m.hours) || 8
+      })),
+    };
+
+    try {
+      const res  = await fetch(API_BASE + '/api/patients', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        const lname    = document.getElementById('lname').value.trim();
+        const fullName = fname + (lname ? ' ' + lname : '');
+        const initials = (fname[0] + (lname ? lname[0] : '')).toUpperCase();
+        const colors   = [
+          { bg: '#EDE9FE', tc: '#5B21B6' }, { bg: '#DCFCE7', tc: '#166534' },
+          { bg: '#FEF9C3', tc: '#854D0E' }, { bg: '#FFEDD5', tc: '#9A3412' },
+        ];
+        const c = colors[Math.floor(Math.random() * colors.length)];
+        queueData.unshift({
+          name: fullName,
+          detail: meds.length ? meds[0].name + ' reminder' : 'Follow-up messages scheduled',
+          time: 'Just now', status: 'queued',
+          color: c.bg, tc: c.tc, initials: initials,
+        });
+        renderQueue();
+
+        const toast = document.getElementById('toast');
+        toast.querySelector('div:last-child').innerHTML = fullName + ' saved — <strong>' + data.messagesQueued + ' messages queued</strong>';
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 4000);
+        resetForm();
+      } else {
+        alert('Error: ' + (data.error || 'Something went wrong. Check the terminal.'));
+      }
+    } catch (err) {
+      alert('Could not reach the server.\n\nMake sure "npm run dev" is running in your terminal.\n\n' + err.message);
+    } finally {
+      btns.forEach(b => {
+        b.disabled = false;
+        b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Save &amp; Queue Messages';
+      });
+    }
+  }
+
+  function resetForm() {
+    ['fname','lname','phone','age','diagnosis'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('specialty').value = '';
+    document.getElementById('visittype').value = 'checkup';
+    document.getElementById('visitdate').value = today;
+    document.getElementById('nextappt').value = nextWeek;
+    meds.length = 0;
+    renderMeds();
+    updatePreview();
+    updateMessageTypes();
+  }
+</script>
+</body>
+</html>

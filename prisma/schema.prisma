@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Clinic {
+  id        String   @id @default(cuid())
+  name      String
+  specialty String?
+  phone     String?
+  email     String?  @unique
+  city      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  patients  Patient[]
+}
+
+model Patient {
+  id        String   @id @default(cuid())
+  clinicId  String
+  firstName String
+  lastName  String?
+  phone     String
+  age       Int?
+  gender    String?
+  channel   String   @default("whatsapp")
+  specialty String?
+  visitType String   @default("checkup")
+  diagnosis String?
+  visitDate DateTime @default(now())
+  nextAppt  DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  clinic      Clinic   @relation(fields: [clinicId], references: [id])
+  medications Medication[]
+  messages    ScheduledMessage[]
+}
+
+model Medication {
+  id          String   @id @default(cuid())
+  patientId   String
+  name        String
+  frequency   String
+  intervalHrs Int
+  createdAt   DateTime @default(now())
+  patient     Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+}
+
+model ScheduledMessage {
+  id          String    @id @default(cuid())
+  patientId   String
+  type        String
+  body        String
+  channel     String
+  scheduledAt DateTime
+  sentAt      DateTime?
+  status      String    @default("queued")
+  twilioSid   String?
+  errorMsg    String?
+  createdAt   DateTime  @default(now())
+  patient     Patient   @relation(fields: [patientId], references: [id], onDelete: Cascade)
+}
